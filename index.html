@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pokemon RNG</title>
+  <style>
+    body {
+      background-color: #4a90e2;
+      font-family: sans-serif;
+      text-align: center;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    .btn {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .open-btn {
+      background-color: #003566;
+      color: white;
+    }
+    #backpack {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .card {
+      background-color: transparent;
+      color: black;
+      border-radius: 10px;
+      padding: 0;
+      width: 140px;
+      transition: all 0.3s ease;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card img {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .delete-btn {
+      background-color: red;
+      color: white;
+      margin-top: 5px;
+      padding: 5px;
+      border: none;
+      cursor: pointer;
+    }
+    .gold-border {
+      border: 4px solid gold;
+      box-shadow: 0 0 15px gold;
+      border-radius: 10px;
+    }
+    .rainbow-border {
+      border: 4px solid;
+      border-image: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) 1;
+      box-shadow: 0 0 20px violet;
+      border-radius: 10px;
+    }
+    .rarity-label {
+      font-weight: bold;
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: white;
+    }
+
+    /* Holo effect */
+    .holo::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05), rgba(255,255,255,0.2));
+      animation: holo 2s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes holo {
+      0% { transform: rotate(0deg) translateX(0); }
+      100% { transform: rotate(360deg) translateX(0); }
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Pokemon RNG</h1>
+  <p>Click the button to open a pack and reveal 8 Pokémon cards!</p>
+
+  <button class="btn open-btn" onclick="openPack()">Open Pack</button>
+
+  <div id="backpack"></div>
+
+  <script>
+    const cards = [
+      // Very Rare
+      { url: 'https://images.pokemontcg.io/base1/4.png', rarity: 'Very Rare' },
+      { url: 'https://images.pokemontcg.io/base1/2.png', rarity: 'Very Rare' },
+      { url: 'https://images.pokemontcg.io/base1/15.png', rarity: 'Very Rare' },
+      { url: 'https://images.pokemontcg.io/base1/1.png', rarity: 'Very Rare' },
+      // Rare
+      { url: 'https://images.pokemontcg.io/base1/8.png', rarity: 'Rare' },
+      { url: 'https://images.pokemontcg.io/base1/10.png', rarity: 'Rare' },
+      { url: 'https://images.pokemontcg.io/base1/11.png', rarity: 'Rare' },
+      // Uncommon
+      { url: 'https://images.pokemontcg.io/base1/22.png', rarity: 'Uncommon' },
+      { url: 'https://images.pokemontcg.io/base1/23.png', rarity: 'Uncommon' },
+      // Common
+      { url: 'https://images.pokemontcg.io/base1/43.png', rarity: 'Common' },
+      { url: 'https://images.pokemontcg.io/base1/44.png', rarity: 'Common' }
+    ];
+
+    function openPack() {
+      const backpack = document.getElementById('backpack');
+      for (let i = 0; i < 8; i++) {
+        const cardData = cards[Math.floor(Math.random() * cards.length)];
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'card';
+
+        // Gold and rainbow borders
+        const chance = Math.random();
+        if (chance < 0.10) {
+          cardDiv.classList.add('rainbow-border');
+        } else if (chance < 0.30) {
+          cardDiv.classList.add('gold-border');
+        }
+
+        // Add holo for Rare & Very Rare
+        if (cardData.rarity === 'Rare' || cardData.rarity === 'Very Rare') {
+          cardDiv.classList.add('holo');
+        }
+
+        const img = document.createElement('img');
+        img.src = cardData.url;
+
+        img.onclick = () => {
+          if (!cardDiv.querySelector('.rarity-label')) {
+            const label = document.createElement('div');
+            label.className = 'rarity-label';
+            label.textContent = cardData.rarity;
+            cardDiv.appendChild(label);
+            setTimeout(() => label.remove(), 10000);
+          }
+        };
+
+        const btn = document.createElement('button');
+        btn.className = 'delete-btn';
+        btn.textContent = 'Delete Card';
+        btn.onclick = () => cardDiv.remove();
+
+        cardDiv.appendChild(img);
+        cardDiv.appendChild(btn);
+        backpack.appendChild(cardDiv);
+      }
+    }
+  </script>
+
+</body>
+</html>
